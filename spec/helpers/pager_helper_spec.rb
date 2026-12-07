@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe PagerHelper, type: :helper do
+RSpec.describe PagerHelper, :no_db, type: :helper do
   it "ページが少なければ全部" do
     expect(helper.pager_items(1, 3)).to eq [ 1, 2, 3 ]
   end

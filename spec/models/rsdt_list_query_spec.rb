@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe RsdtListQuery do
+RSpec.describe RsdtListQuery, :no_db do
   def parse(**params) = RsdtListQuery.from_params(ActionController::Parameters.new(params))
 
   describe ".from_params" do

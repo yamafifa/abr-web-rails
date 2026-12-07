@@ -1,0 +1,17 @@
+# push と pull request のたびに、DB を使わないテスト（:no_db を付けたもの）を動かす
+# ほかのテストは本物の DB（abr-batch の MySQL）・Elasticsearch を使うので、ここでは動かさない
+name: CI
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      RAILS_ENV: test
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1 # .ruby-version の Ruby を入れる
+        with:
+          bundler-cache: true
+      - run: bundle exec rspec --tag no_db

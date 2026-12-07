@@ -86,11 +86,13 @@ DB 検索（`/`）はそのまま残して、Elasticsearch で探す一覧（`/e
 
 ```bash
 bundle exec rspec        # 92 件、約 20 秒
+bundle exec rspec --tag no_db   # DB を使わないテストだけ（27 件。DB が無くても動く）
 bundle exec rubocop      # 書き方のチェック
 bundle exec brakeman     # セキュリティのチェック
 ```
 
 - テストは本物の DB を使います。1 件ごとにトランザクションで取り消すので、DB の中身は変わりません
+- DB を使わないテストには `:no_db` を付けています（DB につながない）。GitHub Actions の CI では、これだけを動かします
 - Elasticsearch 検索のテストは、本物の Elasticsearch を使います。先に abr-batch で `npm run es:index` を実行しておきます
 - development と test は同じ DB を使います（[config/database.yml](config/database.yml)）
 

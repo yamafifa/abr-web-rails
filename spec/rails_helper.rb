@@ -40,6 +40,10 @@ RSpec.configure do |config|
   # instead of true.
   config.use_transactional_fixtures = true
 
+  # DB を使わないテスト（:no_db を付けたもの）は、トランザクションを始めない。
+  # DB につながないので、DB が無くても動く（GitHub Actions の CI では、これだけを動かす）
+  config.prepend_before(:context, :no_db) { self.class.use_transactional_tests = false }
+
   # You can uncomment this line to turn off ActiveRecord support entirely.
   # config.use_active_record = false
 

@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe RsdtFold do
+RSpec.describe RsdtFold, :no_db do
   it "全角と半角、大文字と小文字をそろえる" do
     expect(described_class.call("３丁目ＡＢｃ")).to eq "3丁目abc"
   end

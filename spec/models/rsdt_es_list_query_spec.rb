@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe RsdtEsListQuery do
+RSpec.describe RsdtEsListQuery, :no_db do
   it "検索条件・件数・after を URL から読み、URL に戻せる" do
     q = described_class.from_params(ActionController::Parameters.new(town: "上北沢", per: "30", after: EXISTING_ID))
     expect([ q.criteria.town, q.per_page, q.after, q.before, q.last ]).to eq [ "上北沢", 30, EXISTING_ID, nil, false ]
