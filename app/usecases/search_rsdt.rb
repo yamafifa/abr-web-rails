@@ -10,7 +10,8 @@ class SearchRsdt
     total = scope.count
     total_pages = [ (total + per_page - 1) / per_page, 1 ].max
     current = page.to_i.clamp(1, total_pages)
-    rows = scope.in_key_order.offset((current - 1) * per_page).limit(per_page).to_a
+    # 0 件なら、一覧は取りに行かない（部分一致は全件を読むので、むだに 2 回読まないように）
+    rows = total.zero? ? [] : scope.in_key_order.offset((current - 1) * per_page).limit(per_page).to_a
     Result.new(rows:, total:, page: current, total_pages:)
   end
 end

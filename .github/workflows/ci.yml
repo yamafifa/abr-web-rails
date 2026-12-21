@@ -1,9 +1,11 @@
-# push と pull request のたびに、DB を使わないテスト（:no_db を付けたもの）を動かす
+# push と pull request のたびに、書き方のチェック・セキュリティのチェック・DB を使わないテスト（:no_db を付けたもの）を動かす
 # ほかのテストは本物の DB（abr-batch の MySQL）・Elasticsearch を使うので、ここでは動かさない
 name: CI
 on:
   push:
   pull_request:
+permissions:
+  contents: read # コードを読むだけ。リポジトリへの書き込みはしない
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -14,4 +16,6 @@ jobs:
       - uses: ruby/setup-ruby@v1 # .ruby-version の Ruby を入れる
         with:
           bundler-cache: true
+      - run: bundle exec rubocop
+      - run: bundle exec brakeman --quiet --no-pager --exit-on-warn --exit-on-error # 警告か、読めないファイルがあれば失敗する。bin/brakeman は、新しい版が出ただけで失敗するので使わない
       - run: bundle exec rspec --tag no_db

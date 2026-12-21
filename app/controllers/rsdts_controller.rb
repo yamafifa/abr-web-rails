@@ -39,9 +39,12 @@ class RsdtsController < ApplicationController
 
   private
 
-  # 主キー以外の 17 列だけを受け取る
+  # 主キー以外の 17 列だけを受け取る。rsdt が項目の集まりでなければ 400（画面からは送られない形）
   def rsdt_input
-    params.fetch(:rsdt, {}).permit(*Rsdt::EDITABLE_ATTRIBUTES).to_h.symbolize_keys
+    input = params.fetch(:rsdt, {})
+    raise ActionController::BadRequest, "rsdt の形が正しくありません" unless input.respond_to?(:permit)
+
+    input.permit(*Rsdt::EDITABLE_ATTRIBUTES).to_h.symbolize_keys
   end
 
   def render_not_found

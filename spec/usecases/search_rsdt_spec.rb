@@ -35,6 +35,15 @@ RSpec.describe SearchRsdt do
     expect([ r.rows, r.total, r.page, r.total_pages ]).to eq [ [], 0, 1, 1 ]
   end
 
+  it "0 件なら、件数を数えるだけで、一覧は取りに行かない" do
+    sqls = []
+    count = ->(*, payload) { sqls << payload[:sql] if payload[:sql].include?("FROM `mt_rsdtdsp_rsdt`") }
+    ActiveSupport::Notifications.subscribed(count, "sql.active_record") do
+      search.call(criteria: criteria(town: "%"), page: 999, per_page: 10)
+    end
+    expect(sqls).to contain_exactly(start_with("SELECT COUNT(*)"))
+  end
+
   it "per_page が正しくなければエラー" do
     expect { search.call(criteria: c, page: 1, per_page: 0) }.to raise_error(ArgumentError)
   end

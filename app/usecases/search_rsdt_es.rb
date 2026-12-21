@@ -40,7 +40,8 @@ class SearchRsdtEs
       total:,
       from: hits.empty? ? 0 : before_count + 1,
       prev_key: before_count.positive? ? first_key : nil,
-      next_key: before_count + hits.size < total ? hits.last.dig("_source", "key") : nil,
+      # 最後の行より後ろから探すと、件数はあっても 0 行になる
+      next_key: hits.any? && before_count + hits.size < total ? hits.last.dig("_source", "key") : nil,
       index: index || alias_target,
       error: nil
     )
@@ -81,11 +82,20 @@ class SearchRsdtEs
     }
     body[:search_after] = [ after || before ] if after || before
     res = @client.post("/#{ALIAS}/_search", body)
-    hits = res.dig("hits", "hits")
-    [ desc ? hits.reverse : hits, res.dig("hits", "total", "value"), hits.first&.dig("_index") ]
+    hits = read(res, Array, "hits", "hits")
+    hits.each { read(it, String, "_source", "key") }
+    [ desc ? hits.reverse : hits, read(res, Integer, "hits", "total", "value"), hits.first&.dig("_index") ]
   end
 
-  def count(filters) = @client.post("/#{ALIAS}/_count", { query: { bool: { filter: filters } } })["count"]
+  def count(filters) = read(@client.post("/#{ALIAS}/_count", { query: { bool: { filter: filters } } }), Integer, "count")
+
+  # 応答から値を取り出す。無い・型が違うときは、あとで nil のエラーにならないように、ここで止める
+  def read(res, type, *keys)
+    value = res.dig(*keys) if res.is_a?(Hash)
+    value.is_a?(type) ? value : raise(TypeError)
+  rescue TypeError
+    raise EsClient::Unreadable, "#{keys.join(".")} がありません"
+  end
 
   def alias_target = @client.get("/_alias/#{ALIAS}").keys.first
 
