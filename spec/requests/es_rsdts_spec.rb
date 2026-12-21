@@ -20,3 +20,15 @@ RSpec.describe "Elasticsearch 検索の画面", type: :request do
     expect(response.body).to include('href="/es?town=%E4%B8%8A%E5%8C%97%E6%B2%A2"')
   end
 end
+
+# 1 件だけに :no_db を付けると、同じグループのほかの例もトランザクションなしになるので、グループを分ける
+RSpec.describe "Elasticsearch 検索の画面（失敗したとき）", :no_db, type: :request do
+  it "Elasticsearch の応答を読めないときは、500 にせず、エラーの文を表示する" do
+    client = instance_double(EsClient)
+    allow(client).to receive(:post).and_raise(EsClient::Unreadable, "途中で切れました")
+    allow(EsClient).to receive(:new).and_return(client)
+    get es_rsdts_path
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Elasticsearch の応答を読めませんでした: 途中で切れました")
+  end
+end
