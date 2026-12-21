@@ -58,6 +58,13 @@ RSpec.describe "住居の画面", type: :request do
       expect(flash[:alert]).to eq "この行はすでに削除されています"
     end
 
+    [ "abc", "", [ "abc" ] ].each do |bad|
+      it "rsdt が項目の集まりでなければ 400（#{bad.inspect}）" do
+        patch rsdt_path(EXISTING_ID), params: { rsdt: bad }
+        expect(response).to have_http_status(:bad_request)
+      end
+    end
+
     it "主キーは受け取らない" do
       patch rsdt_path(EXISTING_ID), params: { rsdt: input_of(rsdt).merge(lg_code: "999999") }
       expect(Rsdt.find_by_param(EXISTING_ID)).to be_present
