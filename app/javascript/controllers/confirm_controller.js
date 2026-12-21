@@ -7,6 +7,12 @@ export default class extends Controller {
   static targets = ["dialog", "diff", "field", "acceptButton"]
   static values = { diff: Boolean }
 
+  // モーダルを開いたままほかのページへ移り、ブラウザの「戻る」「進む」で戻ると、開いたままの画面が復元される
+  // そのまま「確定」を押すと送るフォームが分からず、次の送信が確認なしで通ってしまうので、閉じておく
+  connect() {
+    if (this.dialogTarget.open) this.dialogTarget.close()
+  }
+
   open(event) {
     // 「確定」を押したあとの送り直しは、そのまま通す
     if (this.accepted) {
@@ -16,7 +22,9 @@ export default class extends Controller {
     event.preventDefault()
     this.form = event.target
     if (this.diffValue) this.renderDiff()
+    // 前に「確定」を押したときの「処理中…」が残っていることがあるので、元に戻す
     this.acceptButtonTarget.disabled = false
+    this.acceptButtonTarget.textContent = this.acceptButtonTarget.dataset.label
     this.dialogTarget.showModal()
   }
 
@@ -25,6 +33,11 @@ export default class extends Controller {
     this.acceptButtonTarget.disabled = true
     this.acceptButtonTarget.textContent = "処理中…"
     this.form.requestSubmit()
+  }
+
+  // Enter を押し続けたとき、開いたばかりのモーダルのボタンまで押されないようにする
+  ignoreRepeat(event) {
+    if (event.key === "Enter" && event.repeat) event.preventDefault()
   }
 
   cancel() {
