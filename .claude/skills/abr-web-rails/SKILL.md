@@ -58,7 +58,7 @@ bin/rails runner 'Rails.application.load_tasks; %w[db:drop db:migrate db:schema:
 ## テストと確認
 
 ```bash
-bundle exec rspec        # 89 件、約 20 秒。本物の DB と Elasticsearch を使い、1 件ごとにトランザクションで取り消す
+bundle exec rspec        # 154 件、約 30 秒。本物の DB と Elasticsearch を使い、1 件ごとにトランザクションで取り消す
 bundle exec rubocop      # 指摘 0 件を保つ。直すときは bundle exec rubocop -a
 bundle exec brakeman -q  # セキュリティ警告 0 件を保つ
 ```
