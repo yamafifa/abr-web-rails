@@ -72,7 +72,15 @@ RSpec.describe "住居の画面", type: :request do
       expect(Rsdt.find_by_param(EXISTING_ID)).to be_nil
     end
 
-    %w[//evil.example https://evil.example javascript:alert(1)].each do |back|
+    [ "/?city=//x", "/?city=a\\b", "/?city=a b" ].each do |back|
+      it "サイトの中のパスなら、そのまま戻る（#{back}）" do
+        delete rsdt_path(MISSING_ID, back:)
+        expect(response).to have_http_status(:see_other)
+        expect(response.location).to eq "http://www.example.com#{back}"
+      end
+    end
+
+    %w[//evil.example https://evil.example javascript:alert(1) /\\evil.example /.//evil.example /?city=世田谷].each do |back|
       it "戻り先が外のサイトなら / にする（#{back}）" do
         delete rsdt_path(MISSING_ID, back:)
         expect(response).to redirect_to(root_path)
